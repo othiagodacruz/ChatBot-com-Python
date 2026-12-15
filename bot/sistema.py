@@ -1,44 +1,74 @@
-# Arquivo responsável pela integração com a API da IA
+# ============================================================
+#  sistema.py — a integração com a IA (OpenRouter)
+#
+#  Recebe a conversa (as últimas mensagens da pessoa), manda
+#  pra IA pelo OpenRouter e devolve a resposta em texto.
+#  Se a IA falhar ou demorar, devolve um aviso amigável em
+#  vez de deixar o bot travado.
+# ============================================================
 
 import requests
-import json
+
 from .chaves import CHAVE_API_OPENROUTER
-# Importa as chaves de API do arquivo chaves que haviam sido carregadas do .env
 
-# Função para selecionar a IA desejada do OpenRouter, enviar a mensagem p/ a IA e retornar a resposta
-def gerar_resposta(mensagem_usuario):
-    response = requests.post(
-        url="https://openrouter.ai/api/v1/chat/completions",
-        headers={
-            "Authorization": f"Bearer {CHAVE_API_OPENROUTER}",
-            "Content-Type": "application/json"
-        },
+# Endereço da API do OpenRouter, no formato de conversa.
+URL_IA = "https://openrouter.ai/api/v1/chat/completions"
 
-# Até aqui foi autorizado e definido o uso da API no site da OpenRouter
+# Modelo gratuito usado pelo ChatBot. Pode ser trocado por
+# qualquer outro modelo do OpenRouter, é só mudar aqui.
+# (O modelo antigo, google/gemma-3n-e4b-it:free, saiu do ar.)
+MODELO_IA = "google/gemma-4-26b-a4b-it:free"
 
-        json={
-            "model": "google/gemma-3n-e4b-it:free",         # Modelo a ser usado (pode ser substituido!)
-            "messages": [
-                {"role": "user", "content": mensagem_usuario}   # Lista com a Mensagem que a IA vai receber
-            ]
-        }
-    )
+# Instrução inicial que define o jeito do bot: quem ele é e
+# como deve responder. Vai na frente de toda conversa.
+INSTRUCAO_DO_BOT = (
+    "Você é o ChatBot, um assistente de conversa no Telegram. "
+    "Responda sempre em português brasileiro, de forma direta, "
+    "prestativa e amigável. Ajude a pessoa no dia a dia: "
+    "dúvidas, ideias, textos, organização e o que mais ela pedir."
+)
 
-# Até aqui foi selecionada a IA desejada (Gratuita) para o ChatBot
+# Tempo máximo esperando a IA responder, em segundos.
+# Passou disso, o bot avisa a pessoa em vez de travar.
+TEMPO_LIMITE = 60
 
-    print("STATUS:", response.status_code)      # Teste de Status
-    print("RESPOSTA:", response.text)           # Teste de Resposta
 
-# Os testes acima são para manutenção!
+# Manda a conversa pra IA e devolve a resposta.
+# "historico" é a lista de mensagens da pessoa, no formato
+# [{"role": "user", "content": "..."}, {"role": "assistant", ...}].
+def gerar_resposta(historico):
+    mensagens = [{"role": "system", "content": INSTRUCAO_DO_BOT}] + historico
 
-    if response.status_code != 200:
-        return "Erro na API da IA."       # "ChatBot" retorna o erro no chat
-    
-    dados = response.json()
+    try:
+        resposta_http = requests.post(
+            url=URL_IA,
+            headers={
+                "Authorization": f"Bearer {CHAVE_API_OPENROUTER}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": MODELO_IA,
+                "messages": mensagens,
+            },
+            timeout=TEMPO_LIMITE,
+        )
 
-    if "choices" in dados:
+    # Sem internet ou IA fora do ar: avisa sem quebrar o bot.
+    except requests.RequestException:
+        return "Não consegui falar com a IA agora. Tenta de novo em instantes."
+
+    # Log de manutenção no terminal: mostra o status da chamada.
+    print("STATUS DA IA:", resposta_http.status_code)
+
+    # Qualquer erro da API vira um aviso simples no chat.
+    if resposta_http.status_code != 200:
+        return "A IA não respondeu agora. Tenta de novo em instantes."
+
+    dados = resposta_http.json()
+
+    # A resposta da IA vem dentro de "choices", na primeira opção.
+    try:
         return dados["choices"][0]["message"]["content"]
-    
-# If para retornar a resposta da IA te respondendo no ChatBot
-    
-    return "Erro de sistema ao gerar resposta."    # Caso o erro seja do sistema e não da própria IA
+
+    except (KeyError, IndexError, TypeError):
+        return "A IA respondeu de um jeito inesperado. Tenta de novo."
