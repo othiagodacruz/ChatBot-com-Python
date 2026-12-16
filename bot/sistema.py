@@ -16,8 +16,13 @@ URL_IA = "https://openrouter.ai/api/v1/chat/completions"
 
 # Modelo gratuito usado pelo ChatBot. Pode ser trocado por
 # qualquer outro modelo do OpenRouter, é só mudar aqui.
-# (O modelo antigo, google/gemma-3n-e4b-it:free, saiu do ar.)
-MODELO_IA = "google/gemma-4-26b-a4b-it:free"
+# "openrouter/free" é o roteador gratuito do próprio
+# OpenRouter: ele escolhe sozinho um modelo gratuito que
+# esteja livre no momento, o que evita o erro 429 de fila
+# cheia de um modelo específico.
+# (Modelos anteriores: google/gemma-3n-e4b-it:free saiu do
+# ar; google/gemma-4-26b-a4b-it:free deu 429 em 16/12/2026.)
+MODELO_IA = "openrouter/free"
 
 # Instrução inicial que define o jeito do bot: quem ele é e
 # como deve responder. Vai na frente de toda conversa.
