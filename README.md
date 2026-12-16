@@ -10,6 +10,13 @@
   na hora, direto no aplicativo.
 </p>
 
+<p align="center">
+  <strong>Status: funcionando e testado</strong> — bot
+  <a href="https://t.me/othiagodacruz_chatbot">@othiagodacruz_chatbot</a>
+  criado no BotFather e respondendo de verdade no Telegram,
+  com memória de conversa por pessoa.
+</p>
+
 ## O que ele faz
 
 - **Conversa com memória** — lembra das últimas mensagens de cada pessoa, então a conversa tem continuidade.
@@ -18,11 +25,24 @@
 - **Não quebra fácil** — se a IA demorar ou falhar, avisa a pessoa com uma mensagem simples; foto, áudio e figurinha recebem um aviso de que ele só entende texto.
 - **Chaves protegidas** — token do Telegram e chave da IA ficam no arquivo `.env`, fora do GitHub.
 
+## Prints
+
+<p align="center">
+  <img src="Prints/ChatBot.png" alt="Conversa com o ChatBot no Telegram" width="820">
+</p>
+<p align="center"><em>Conversa com o bot no Telegram: pergunta e resposta na hora.</em></p>
+
+<p align="center">
+  <img src="Prints/Telegram.png" alt="Código da integração com o Telegram" width="405">
+  <img src="Prints/Sistema.png" alt="Código da integração com a IA" width="405">
+</p>
+<p align="center"><em>À esquerda, os comandos e respostas no Telegram; à direita, a chamada da API de IA.</em></p>
+
 ## Tecnologias
 
 - **Python**
 - **pyTelegramBotAPI** (`telebot`) — integração com o Telegram
-- **OpenRouter** — API de inteligência artificial (modelo gratuito `google/gemma-4-26b-a4b-it:free`, trocável em `bot/sistema.py`)
+- **OpenRouter** — API de inteligência artificial, pelo roteador gratuito `openrouter/free`: ele escolhe sozinho um modelo gratuito que esteja livre no momento, o que evita erro de fila cheia (trocável em `bot/sistema.py`)
 - **requests** — chamada da API da IA
 - **python-dotenv** — leitura das chaves do `.env`
 
