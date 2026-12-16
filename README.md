@@ -11,11 +11,13 @@
 </p>
 
 <p align="center">
-  <strong>Status: funcionando e testado</strong> — bot
+  <strong>Status: v1.0 — funcionando e testado</strong> — bot
   <a href="https://t.me/othiagodacruz_chatbot">@othiagodacruz_chatbot</a>
   criado no BotFather e respondendo de verdade no Telegram,
   com memória de conversa por pessoa.
 </p>
+
+A v1.0 é a versão atual: reconstruída mantendo as mesmas ferramentas, com código comentado em português, erros tratados e teste real no Telegram. A v0.5 foi a versão anterior, registrada nos prints abaixo.
 
 ## O que ele faz
 
@@ -25,7 +27,7 @@
 - **Não quebra fácil** — se a IA demorar ou falhar, avisa a pessoa com uma mensagem simples; foto, áudio e figurinha recebem um aviso de que ele só entende texto.
 - **Chaves protegidas** — token do Telegram e chave da IA ficam no arquivo `.env`, fora do GitHub.
 
-## Prints
+## Prints da v0.5
 
 <p align="center">
   <img src="Prints/ChatBot.png" alt="Conversa com o ChatBot no Telegram" width="820">
